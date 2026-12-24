@@ -36,7 +36,8 @@ function stand() {
 }
 
 /* The layers are cut out of one photo and slide on it. How each one leaves its place: [starts at, arrives at] within the hold. */
-const pics = {}, edge = document.createElement('canvas');   // edge: the colours of the top and the bottom of the photo, for tall screens
+const sheet = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const pics = {}, sky = sheet(12, 1), snowy = sheet(12, 1), foot = sheet(12, 32), shade = sheet(1, 1);   // for tall screens: the colours above and below the photo, the way it runs out into the snow, the dusk
 const WHEN = { roof: [0, 0.86], wool: [0.05, 0.9], truss: [0.1, 0.94], wall: [0.18, 0.98], frame: [0.3, 1], ground: [0.3, 1], deck: [0.3, 1], slab: [0.12, 0.9], pit: [0.1, 0.8] };
 const way = (n) => { const t = part(e, ...WHEN[n]); return shut ? t : t < 1 ? 1 - Math.pow(1 - t, 2.4) * (1 + 0.35 * Math.sin(t * Math.PI)) : 1; };
 function parts(v) {
@@ -68,9 +69,10 @@ function picture(now) {
   v.x += jx; v.y += jy;
   const x = v.x * q, y = v.y * q, w = PHOTO.w * v.s * q, h = PHOTO.h * v.s * q;
   const cover = (p) => {
-    if (y > 0) ctx.drawImage(edge, 0, 0, 12, 1, x, 0, w, y + 1);
-    if (y + h < cv.height) ctx.drawImage(edge, 0, 1, 12, 1, x, y + h - 1, w, cv.height - y - h + 2);
+    if (y > 0) ctx.drawImage(sky, x, 0, w, y + 1);
+    if (y + h < cv.height) ctx.drawImage(snowy, x, y + h - 1, w, cv.height - y - h + 2);
     ctx.drawImage(p, x, y, w, h);
+    if (tall) ctx.drawImage(foot, x, y + h * 0.955, w, h * 0.045 + 1);
     for (const side of [-1, 1]) if (side < 0 ? x > 0 : x + w < cv.width) {   // past the photo the forest goes on, mirrored
       const gap = Math.ceil(side < 0 ? x : cv.width - x - w) + 1, src = Math.min(p.width, (gap / w) * p.width);
       ctx.save(); ctx.translate(side < 0 ? x : x + w, y); ctx.scale(-1, 1);
@@ -82,17 +84,23 @@ function picture(now) {
   const [a, b, m] = round > 0 ? film.pair(turn * TURN) : [];
   if (!(a && round >= 1)) { cover(pics.land); parts(v); }
   if (a) { ctx.globalAlpha = round; cover(a); ctx.globalAlpha = 1; if (b && m > 0.03) { ctx.globalAlpha = m * round; cover(b); ctx.globalAlpha = 1; } }
+  let on = ctx;                                      // tall screens: the dusk is drawn apart, so that it can fade out before the words on the snow
+  if (tall) { if (shade.width !== cv.width || shade.height !== cv.height) { shade.width = cv.width; shade.height = cv.height; } on = shade.getContext('2d'); on.globalCompositeOperation = 'source-over'; on.clearRect(0, 0, shade.width, shade.height); }
   {                                                  // dusk behind the words
     const k = mix(tall ? 0 : 0.3, 0.72, part(e, 0.5, 1));
-    for (const [from, to] of tall ? [[1, 0.5]] : [[0, 0.42], [1, 0.62]]) { const g = ctx.createLinearGradient(from * cv.width, 0, to * cv.width, 0); g.addColorStop(0, `rgba(10,28,62,${k})`); g.addColorStop(1, 'rgba(10,28,62,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, tall ? y + h * 0.9 : cv.height); }
+    for (const [from, to] of tall ? [[1, 0.5]] : [[0, 0.42], [1, 0.62]]) { const g = on.createLinearGradient(from * cv.width, 0, to * cv.width, 0); g.addColorStop(0, `rgba(10,28,62,${k})`); g.addColorStop(1, 'rgba(10,28,62,0)'); on.fillStyle = g; on.fillRect(0, 0, cv.width, cv.height); }
   }
   dim += ((pick >= 0 && open ? 1 : 0) - dim) * 0.14;
   if (dim > 0.01 && pick >= 0) {                     // light stays on the chosen layer
-    const t0 = BANDS[pick][0], t1 = mix(BANDS[pick][1], DEEP[pick] ?? BANDS[pick][1], smooth(turn * 3)), a0 = y + t0 * v.s * q, a1 = y + t1 * v.s * q, soft = 12 * q, end = tall ? y + h * 0.95 : cv.height;
+    const t0 = BANDS[pick][0], t1 = mix(BANDS[pick][1], DEEP[pick] ?? BANDS[pick][1], smooth(turn * 3)), a0 = y + t0 * v.s * q, a1 = y + t1 * v.s * q, soft = 12 * q, end = cv.height;
     for (const [p0, p1, r0, r1] of [[a0 - soft * 2, a0, 0, a0], [a1 + soft * 2, a1, a1, end]]) {
-      const g = ctx.createLinearGradient(0, p0, 0, p1); g.addColorStop(0, `rgba(8,22,50,${0.62 * dim})`); g.addColorStop(1, 'rgba(8,22,50,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, r0, cv.width, r1 - r0);
+      const g = on.createLinearGradient(0, p0, 0, p1); g.addColorStop(0, `rgba(8,22,50,${0.62 * dim})`); g.addColorStop(1, 'rgba(8,22,50,0)');
+      on.fillStyle = g; on.fillRect(0, r0, cv.width, r1 - r0);
     }
+  }
+  if (tall) {
+    const g = on.createLinearGradient(0, y + h * 0.84, 0, y + h); g.addColorStop(0, '#0000'); g.addColorStop(1, '#000');
+    on.globalCompositeOperation = 'destination-out'; on.fillStyle = g; on.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(shade, 0, 0);
   }
   return v;
 }
@@ -270,10 +278,14 @@ function tick() {
 
 new ResizeObserver(layout).observe(stage);
 layout();
-Promise.all(['land', ...Object.keys(CUT)].map(async (n) => { pics[n] = await createImageBitmap(await (await fetch(`img/cut/${tier()}/${n}.webp`)).blob()); }))
+async function grab(url) {                             // a dropped connection should not cost the whole house
+  for (let i = 0; ; i++) try { const r = await fetch(url); if (!r.ok) throw r.status; return await r.blob(); } catch (err) { if (i > 2) throw err; await new Promise((r) => setTimeout(r, 400 * 2 ** i)); }
+}
+Promise.all(['land', ...Object.keys(CUT)].map(async (n) => { pics[n] = await createImageBitmap(await grab(`img/cut/${tier()}/${n}.webp`)); }))
   .then(() => {
-    edge.width = 12; edge.height = 2; const g = edge.getContext('2d'), l = pics.land; g.imageSmoothingQuality = 'high';
-    g.drawImage(l, 0, 0, l.width, 8, 0, 0, 12, 1); g.drawImage(l, 0, l.height - 24, l.width, 24, 0, 1, 12, 1); ready = true; film.load(true); })
+    const l = pics.land, dab = (c, y, h) => { const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(l, 0, y, l.width, h, 0, 0, c.width, c.height); return g; };
+    dab(sky, 0, 8); dab(snowy, l.height - 24, 24);
+    const g = dab(foot, l.height - 24, 24), f = g.createLinearGradient(0, 0, 0, 32); f.addColorStop(0, '#0000'); f.addColorStop(1, '#000'); g.globalCompositeOperation = 'copy'; g.drawImage(snowy, 0, 0, 12, 32); g.globalCompositeOperation = 'destination-in'; g.fillStyle = f; g.fillRect(0, 0, 12, 32); ready = true; film.load(true); })
   .then(() => { for (const t of ['pointerenter', 'pointerdown', 'focus']) hold.addEventListener(t, () => film.load(), { once: true }); })
   .catch(() => { document.body.classList.add('plain'); go('closed'); label('The house could not load. Refresh to try again.'); hold.disabled = true; });
 t0 = last = performance.now() / 1000;
