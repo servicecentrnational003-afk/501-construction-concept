@@ -16,4 +16,8 @@ Plain HTML, CSS and JavaScript, no build step. Run it with any static server, fo
 | `tools/cut.py` | cuts the photo of the open house into layers |
 | `tools/logo.py` | draws the logo files in `logo/` |
 
+## The app
+
+The same company also has a design for a client app, for iPhone and Android, drawn and animated in Figma (there is no app code). It shows a house while it is being built: what stands is a photo, what is still to come hangs above it as white outlines. The film is in `promo/501-app-film.mp4`, the screens in `promo/app-1.jpg` to `app-4.jpg`.
+
 The company, the prices and the people are invented. The pictures were made with AI.

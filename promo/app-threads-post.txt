@@ -1,0 +1,5 @@
+Приложение для тех, чей дом ещё строится. Готовое видно на фото, будущее висит над ним белыми линиями. Можно протереть стену и найти трубу, примерить дерево в спальне. Концепт, фото сделаны с ИИ.
+
+An app for people whose house is still being built. Rub a finished wall to find the pipe, try each wood in your bedroom. Designed and animated in Figma. Concept, AI photos.
+
+https://servicecentrnational003-afk.github.io/501-construction-concept/
