@@ -1,0 +1,92 @@
+:root{--ink:#000;--snow:#fff;--lamp:#ffb866;--dusk:#12305f;--f:"Jost","Century Gothic",Futura,sans-serif}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:#fff;color:var(--snow);font:400 1.06rem/1.45 var(--f);-webkit-tap-highlight-color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#stage{position:sticky;top:0;height:100vh;height:100svh;min-height:520px;overflow:hidden;user-select:none;-webkit-user-select:none}
+#view,#lines{position:absolute;inset:0;width:100%;height:100%;display:block}
+#view{touch-action:pan-y}
+#lines{pointer-events:none}
+#lines path,#lines circle{stroke-dasharray:1 1.02}
+
+header,.about{position:absolute;left:clamp(20px,3.2vw,60px);max-width:min(33vw,36rem);transition:opacity .5s}
+header{top:clamp(20px,4vh,44px)}
+.logo{display:block;width:clamp(130px,11vw,210px);height:auto;margin:-10px 0 0 -10px}
+.where{position:absolute;right:clamp(20px,3.2vw,60px);top:clamp(20px,4vh,44px);font-size:1.12rem}
+h1,h2{font-weight:300;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(1.6rem,2.45vw,3.3rem);line-height:1.12;margin-top:clamp(4px,1.4vh,20px);white-space:nowrap}
+[data-step=logo] :is(header,.where),[data-step=open] :is(h1,.where),[data-step=lift] :is(h1,.where){opacity:0}
+h1,.where{transition:opacity .4s}
+
+.about{top:calc(clamp(20px,4vh,44px) + clamp(130px,11vw,210px)*.75 + 12px);animation:in .45s}
+.about h2{font-size:clamp(2.2rem,3.6vw,4.4rem);line-height:1}
+.about p{margin:.7em 0 1.1em;font-size:1.18rem;max-width:26em;min-height:4.4em}
+dl{display:grid;gap:10px}
+dt{font-size:.95rem;opacity:.85}
+dd{font-size:1.25rem;font-weight:500;line-height:1.25;font-variant-numeric:tabular-nums}
+@keyframes in{from{opacity:0}}
+
+[data-step=open] #view{cursor:grab}[data-step=open] #view:active{cursor:grabbing}
+.plain #ride{height:auto!important}.plain :is(#lines,#rooms,#rooms-nav,#enter){display:none}
+.plain #stage{background:#2f6fd0 url(../img/still.webp) 50% 70%/cover}.plain #view{display:none}
+.drag{position:absolute;left:calc(clamp(20px,3.2vw,60px) + 6px);bottom:calc(clamp(20px,4.5vh,48px) + 84px);opacity:0;transition:opacity .6s .8s;pointer-events:none}
+[data-step=open] .drag{opacity:1}
+
+/* the layers: each name stands level with its layer, a thin line runs to it */
+.layers{position:absolute;inset:0;list-style:none;padding:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+[data-step=open] .layers{opacity:1;visibility:visible;transition:opacity .4s}
+.layers li{position:absolute;right:0;transform:translateY(-50%);display:flex;align-items:center}
+.layers button{pointer-events:auto;font:500 clamp(1.05rem,1.35vw,1.4rem)/1.1 var(--f);color:inherit;background:none;border:0;text-align:left;min-height:44px;width:clamp(11rem,17vw,20rem);padding:0 20px 0 14px;cursor:pointer}
+.layers small{display:block;font-size:.95rem;font-weight:400;margin-top:3px}
+.layers [aria-pressed=true],.layers li:hover button{color:var(--lamp)}
+
+/* inside: rooms and cut walls on one long strip */
+#rooms{position:absolute;inset:0;overflow:hidden;visibility:hidden;touch-action:pan-y;cursor:grab;background:#1b130c}
+#rooms:active{cursor:grabbing}
+#track{position:absolute;left:0;top:0;height:100%;display:flex;transform-origin:0 0;will-change:transform}
+.room{position:relative;flex:none;width:var(--rw);height:100%;overflow:hidden}
+.room img{position:absolute;left:-5%;top:0;width:110%;height:100%;object-fit:cover;pointer-events:none;will-change:transform}
+.room::after,.cut::after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#0000 24%,#0000 48%,#000b);pointer-events:none}
+.cut{position:relative;z-index:1;flex:none;width:var(--ww);height:100%;background:#c9a477 url(../img/rooms/cut.webp) 0 18%/100% auto repeat-y;box-shadow:0 0 50px 6px #0009}
+.cap{position:absolute;z-index:1;left:0;bottom:clamp(84px,13vh,130px);padding:0 clamp(20px,3.2vw,60px);width:min(100vw,34rem);opacity:0;transition:opacity .5s}
+[data-inside] .cap{opacity:1}
+.cap h2{font-size:clamp(2.2rem,3.6vw,4.4rem);line-height:1}
+.cap p{margin-top:.6em;font-size:1.15rem;text-wrap:pretty}
+.bar{position:absolute;background:#0c0d10}
+#rooms-nav{position:absolute;z-index:1;left:calc(clamp(20px,3.2vw,60px) - 10px);bottom:clamp(20px,4vh,40px);display:flex;gap:6px;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+[data-inside] #rooms-nav{opacity:1;visibility:visible;transition:opacity .4s}
+#rooms-nav button{font:400 1.05rem/1 var(--f);color:#fff;background:none;border:0;min-height:44px;padding:0 10px;cursor:pointer;border-bottom:2px solid #0000}
+#rooms-nav [aria-current]{font-weight:500;color:var(--lamp);border-color:var(--lamp)}
+header,.where,.hold{z-index:1}
+[data-in] :is(h1,.where,.hold,.drag){opacity:0!important;visibility:hidden}
+#enter{pointer-events:auto;font:500 1.15rem/1 var(--f);color:#fff;background:none;border:0;padding:0 18px;min-height:44px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px;text-shadow:0 0 12px #0a2350cc}
+
+/* the button is the zero of the logo */
+.hold{position:absolute;left:clamp(20px,3.2vw,60px);bottom:clamp(20px,4.5vh,48px);display:flex;pointer-events:none;transition:opacity .5s}
+[data-step=logo] .hold{opacity:0}
+#hold{pointer-events:auto;display:flex;align-items:center;gap:14px;font:500 1.15rem/1 var(--f);color:#000;background:#fff;border:0;border-radius:40px;padding:8px 28px 8px 8px;cursor:pointer;touch-action:none}
+#hold svg{width:52px;height:52px;fill:none;stroke:#000;stroke-width:2;transform:rotate(calc(var(--e,0)*90deg))}
+#hold .track{stroke:#0002;stroke-width:5}
+#hold .fill{stroke-width:5;stroke-dasharray:var(--e,0) 1.1;transform:rotate(-90deg);transform-origin:center}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:4px;border-radius:4px}
+#hold:focus-visible{border-radius:40px}
+footer{color:#333;padding:9px clamp(20px,3.2vw,60px);font-size:.92rem}
+
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .hold{left:0;right:0;justify-content:center}
+ header,.about{max-width:none;right:20px}
+ h1{font-size:clamp(1.35rem,6.3vw,3rem)}
+ .logo{width:128px;transition:opacity .3s}.where{display:none}
+ [data-step=open] .logo,[data-step=lift] .logo{opacity:0}
+ footer{font-size:.8rem;line-height:1.3}
+ .about{top:auto;bottom:88px;color:#0b1c38}
+ .hold{bottom:14px}
+ .about h2{font-size:1.5rem;font-weight:400}.about p{font-size:1rem;line-height:1.3;min-height:0;margin:.15em 0 .5em}
+ .about dl{grid-template-columns:auto auto auto;justify-content:space-between}
+ .about dt{font-size:.88rem}.about dd{font-size:1rem}
+ .drag{display:none}
+ #hold{padding-right:20px;gap:10px;font-size:1.05rem}#enter{padding:0 0 0 16px;font-size:1.05rem}
+ #rooms-nav{display:none}.cap{bottom:26px}
+ .layers button{width:33vw;padding:0 8px 0 8px;font-size:.98rem;min-height:40px}.layers small{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

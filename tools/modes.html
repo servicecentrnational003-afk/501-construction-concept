@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;display:flex;gap:12px;background:#777}iframe{border:0;width:760px;height:640px}</style>
+<script>
+// left: reduced motion, right: the pictures do not load
+const add=(s)=>{const f=document.createElement('iframe');f.srcdoc=html.replace('<head>','<head><base href="/"><script>'+s+'<\/script>');document.body.append(f)};let html;
+fetch('../index.html',{cache:'reload'}).then(r=>r.text()).then(t=>{html=t;add("const o=matchMedia.bind(window);window.matchMedia=q=>/reduced/.test(q)?{matches:true,addEventListener(){}}:o(q)");add("window.fetch=()=>Promise.reject(1);HTMLImageElement.prototype.decode=()=>Promise.reject(1)")});
+</script>
